@@ -93,6 +93,9 @@ function stock(){
 }
 function result(r){
   const t=stand(r.parts,s.orders);
+  // On a phone the price and parts sit below the form, so a bar at the bottom of the screen keeps the answer in sight.
+  $('peek').hidden=s.tab==='stock';
+  $('peek').innerHTML=`<span><b>${cash(r.price)}</b> for ${s.many}<small class="is ${r.missing.length?'out':t.is}">${r.missing.length?'Still needed: '+esc(r.missing.join(', ')):esc(t.say)}</small></span><span>See parts ↓</span>`;
   $('result').innerHTML=`${picture(r.a)}<p class="price">${cash(r.price)} <small>for ${s.many}</small></p><p class="state ${r.missing.length?'err':''}">${r.missing.length?'Still needed: '+esc(r.missing.join(', ')):'Complete, and every option fits'}</p>${!r.missing.length&&r.parts.length?`<div class="stand ${t.is}"><b>${esc(t.say)}</b><span>${esc(t.more)}</span></div>`:''}<h2>Bill of materials</h2><dl>${t.all.map(x=>`<dt>${esc(x.p.name)}<small class="is ${x.is}">${esc(x.say)}</small></dt><dd>${qty(x.p.q,x.p.unit)}</dd>`).join('')||'<dt>No parts yet</dt><dd></dd>'}</dl><button type="button" id="place" ${r.missing.length||!r.parts.length?'disabled':''}>${t.is==='ok'?'Place this order':'Place as a back order'}</button>${s.done?`<p class="did" role="status">Order ${s.done} is placed and its parts are promised to it. <button type="button" class="x" id="see">See stock</button></p>`:''}<p class="why">Checked against made-up sample stock.</p>`;
 }
 function order(r){
@@ -160,6 +163,7 @@ $('demo').addEventListener('click',e=>{
   if(d.pick)s.answers[d.pick]=d.v;
   else if(['tab-order','tab-setup','tab-stock'].includes(b.id)){s.tab=b.id.slice(4);s.open=s.edit=null}
   else if(b.id==='place'){const r=solve(),n=i=>choice(field(i),r.a[i])?.name;if(!r.missing.length){s.orders.push({n:s.next,what:[s.many+(s.many===1?' stick':' sticks'),n('size'),n('shaft'),n('color')].filter(Boolean).join(', '),parts:r.parts});s.done=s.next++}}
+  else if(b.id==='peek'){$('result').scrollIntoView();return}
   else if(b.id==='see'){s.tab='stock';s.open=s.edit=null;draw();top();$('tab-stock').focus({preventScroll:true});return}
   else if(d.land){const k=s.stock[d.land];k.hand=near(k.hand+k.more);k.more=k.days=0}
   else if(d.buy){const k=s.stock[d.buy];k.more=near(k.more+Math.ceil(held(d.buy)-k.hand-k.more));k.days=Math.max(k.days,10)}

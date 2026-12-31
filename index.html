@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="site.css">
 </head><body>
 <nav class="in" aria-label="Main"><a class="logo" href="#home"><img src="logo/orbit-on-dark.svg" alt="Mefcon home"></a>
-<a href="#work">Work</a><a href="#configurator">Configurator</a><a href="#contact">Contact</a></nav>
+<a href="#about">About</a><a href="#configurator">Configurator</a><a href="#contact">Contact</a></nav>
 
 <main>
 <!-- Front page -->
@@ -27,7 +27,7 @@
  <section class="green"><div class="in split"><div><h2>Watch an order become a bill of materials</h2>
   <p>We made up a small hockey stick company so you can try it. Pick the player size, the shaft and the flex, and the parts list writes itself. Then open the setup, change the parts behind any option, and order again.</p><p class="go"><a class="btn" href="#demo">Try the hockey stick demo</a></p></div>
   <div class="card bom"><p><u>Senior</u> <u>Pro carbon</u> <u>85 flex</u> <u>150 cm</u> <u>6 sticks</u></p><dl><dt>Carbon weave</dt><dd>27 m</dd><dt>Tapered insert</dt><dd>6</dd><dt>Blade core, mid curve</dt><dd>6</dd><dt>Epoxy resin</dt><dd>1.2 L</dd><dt>Red paint</dt><dd>0.3 L</dd></dl></div></div></section>
- <section class="list" id="work"><div class="in"><h2>Who we’ve worked for</h2><div class="g" id="list"></div></div></section>
+ <section class="list" id="about"><div class="in"><h2>Who we’ve worked for</h2><div class="g" id="list"></div></div></section>
 </div>
 
 <!-- Mefcon Configurator -->
@@ -53,7 +53,7 @@
   <article><h3>Orders that are easy to repeat</h3><p>Order the same thing again, start from an old order and change one detail, or make it for someone else. Every version is kept.</p></article>
   <article><h3>Fits with what you have</h3><p>Bring orders in from another system’s export, and let other software send or read orders through a standard connection. Each company gets its own name, logo, color and roles.</p></article>
  </div></div></section>
- <section class="in shot"><h2>What your staff see</h2><p>The order from the demo, in the full product. The company is made up. In yours, the name, logo and main color are your own.</p><img src="order-screen.webp" alt="Order screen for a made-up hockey stick company, showing the order’s progress, the player and team, the stick’s options and the order details, with a picture of the stick, the price and the bill of materials for six sticks, each part checked against stock, at the side"></section>
+ <section class="in shot"><h2>What your staff see</h2><p>The order from the demo, in the full product. The company is made up. In yours, the name, logo and main color are your own.</p><picture><source media="(max-width:760px)" srcset="order-screen-phone.webp"><img src="order-screen.webp" alt="Order screen for a made-up hockey stick company, showing the order’s progress, the player and team, the stick’s options and the order details, with a picture of the stick, the price and the bill of materials for six sticks, each part checked against stock, at the side"></picture></section>
  <section class="list"><div class="in two"><div><h2>A good fit if</h2><ul><li>Your product has more options than anyone can remember</li><li>Orders come back because they can’t be built as written</li><li>Someone works out the parts by hand or in a spreadsheet</li><li>Models and options change every year</li></ul></div>
  <div><h2>What it isn’t</h2><p>It isn’t an online store or an accounting system. It sits between the sale and the shop floor, where custom orders usually go wrong. It grew out of years of building order software for custom hockey equipment.</p><p class="go"><a class="btn" href="#demo">Try the demo</a></p></div></div></section>
 </div>
@@ -63,7 +63,7 @@
  <section class="in lead small"><h1>Order a hockey stick and watch its bill of materials</h1><p>You’re at the order desk of a made-up hockey stick company. Pick options and the parts list follows, checked against sample stock. Then press “Change the setup” to see the parts behind each option, and open one to change them. Parts, prices and stock are invented, and nothing you do here is sent anywhere.</p></section>
  <section class="in demo"><div class="pane">
    <div class="tabs" role="group" aria-label="Demo view"><button id="tab-order" type="button">Take an order</button><button id="tab-setup" type="button">Change the setup</button><button id="tab-stock" type="button">Stock</button></div>
-   <div id="form"></div></div>
+   <div id="form"></div><button id="peek" type="button"></button></div>
   <aside id="result" aria-live="polite"></aside></section>
 </div>
 </main>

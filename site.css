@@ -17,6 +17,7 @@ nav a{min-height:44px;display:flex;align-items:center;font-weight:600;text-decor
 .dial a{position:absolute;left:calc(50% + cos(var(--a))*38.5%);top:calc(50% + sin(var(--a))*41%);width:7.7em;height:7.7em;transform:translate(-50%,-50%);border:.32em solid #fff;border-radius:50%;display:grid;place-items:center;font-weight:600;text-decoration:none;white-space:nowrap;transition:border-color .2s,color .2s}.dial a:hover,.dial a:focus-visible{border-color:var(--g);color:var(--g)}
 @container(max-width:480px){.dial>div{font-size:3.9cqw}.dial a{left:calc(50% + var(--x)*33.5%);top:calc(50% + var(--y)*34%)}.dial img{width:32%}}
 .list{background:var(--band);padding-block:64px 80px}.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 64px}article p{color:var(--soft);max-width:58ch}
+#peek{display:none}
 .lead{padding-block:clamp(28px,5vw,64px) 48px}.small{padding-block:24px 28px}.small h1{font-size:clamp(30px,3.4vw,42px)}.small p{font-size:17px;margin-top:12px;max-width:70ch}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;padding-bottom:72px}.steps>div{display:flex;flex-direction:column}.steps h2{font-size:24px;margin:0 0 4px}.steps p{color:var(--soft)}
 .card{background:#fff;color:#10201a;border-radius:14px;padding:22px;margin-top:16px;flex:1;line-height:2.1}.card span{margin-left:6px;color:#4b5f55}
@@ -64,3 +65,21 @@ footer{padding-block:64px}footer .in{display:flex;flex-wrap:wrap;gap:24px 64px;a
 .placed{border-top:1px solid #d5dfda;padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;gap:4px 16px;align-items:center;line-height:1.35}.placed:has(#land){grid-template-columns:minmax(0,1fr) auto}.placed small,.shelf small{display:block;font-size:14px}.placed div:first-child small,.shelf small{color:#4b5f55}
 .shelf{width:100%;border-collapse:collapse;font-size:16px;line-height:1.35}.shelf th{font-size:14px;font-weight:600;color:#4b5f55;text-align:right;padding:6px 0 6px 10px}.shelf th:first-child{padding-left:0}.shelf th:first-child,.shelf td:first-child{text-align:left}.shelf td{border-top:1px solid #d5dfda;padding:6px 0 6px 10px;text-align:right}.shelf td:first-child{padding-left:0}.demo .shelf input{width:84px;text-align:right}.demo .shelf .x{padding:0;color:#a8200d;text-align:left}
 @media(max-width:760px){.placed{grid-template-columns:minmax(0,1fr) auto}.placed>.is{grid-column:1;grid-row:2}.demo .tabs button{padding:0 4px;font-size:15px}.demo .shelf input{width:70px}.shelf th{font-size:13px}}
+
+/* Phones. The front page swaps the ring for the list itself: each industry's circle sits beside its customers, right after the opening text. */
+@media(max-width:1000px){.demo #peek{position:sticky;bottom:10px;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin-top:14px;padding:9px 16px;text-align:left;background:#0c1914;border-color:#0c1914;color:#fff;font-weight:500;line-height:1.3;border-radius:12px;box-shadow:0 6px 20px #0004}.demo #peek[hidden]{display:none}#peek b{font-size:19px}#peek small{display:block;font-size:14px;font-weight:600;color:#6fe0a0}#peek .late{color:#ffc266}#peek .out{color:#ff9d92}#peek>:last-child{white-space:nowrap;font-weight:600;text-decoration:underline;text-underline-offset:4px}#result{scroll-margin-top:12px}}
+@media(max-width:760px){
+nav{gap:0;padding-block:12px 0}nav a:not(.logo){flex:1 1 auto;justify-content:center;border-bottom:2px solid var(--line)}nav a:not(.logo)[aria-current]{border-color:var(--g);text-decoration:none}nav img{height:40px}.logo{justify-content:center;margin-bottom:4px}
+p,li{text-wrap:pretty}h2{margin-bottom:20px}
+.top{min-height:0;padding-block:32px 40px}.top p,.lead p{font-size:18px;margin-top:16px}.small p{font-size:17px}.dial{display:none}
+.go{gap:12px}.go a{flex:1 1 100%;justify-content:center;border:2px solid var(--line);border-radius:999px;text-decoration:none;padding:0 22px}.go .btn{border-color:transparent}
+#home:not([hidden]){display:flex;flex-direction:column}#about{order:1}#home .green{order:2}
+.list{padding-block:44px 48px}#about .g{gap:0}
+#about article{display:grid;grid-template-columns:104px minmax(0,1fr);column-gap:18px;grid-template-rows:1fr auto auto 1fr;padding-block:16px;border-top:1px solid var(--line)}
+#about h3{grid-row:1/5;align-self:center;width:104px;height:104px;margin:0;display:grid;place-content:center;text-align:center;border:4px solid #fff;border-radius:50%;color:#fff;font-size:13px;line-height:1.25;padding:8px}
+#about .who{grid-column:2;grid-row:2;font-size:20px;margin:0}#about .who+p{grid-column:2;grid-row:3;font-size:16px;line-height:1.45;margin-top:6px}
+.lead{padding-block:32px 36px}.steps{gap:36px;padding-bottom:48px}.card{margin-top:12px;padding:18px}.shot{padding-block:44px}.shot img{margin-top:18px}.two{gap:40px}
+.demo{padding-bottom:40px}.demo .tabs{grid-template-columns:auto auto auto}.demo .tabs button{white-space:nowrap;font-size:14.5px;padding:0 6px}
+footer{padding-block:44px 52px}
+}
+@media(max-width:350px){.demo .tabs button{font-size:13px;padding:0 3px}}

@@ -13,8 +13,9 @@ nav a{min-height:44px;display:flex;align-items:center;font-weight:600;text-decor
 .top p,.lead p{font-size:19px;margin-top:22px;max-width:56ch;color:var(--soft)}.top b{color:var(--ink)}
 .go{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px}.go a{font-weight:600;color:var(--ink);min-height:48px;display:inline-flex;align-items:center}
 .go .btn{background:var(--g);color:#08130e;padding:0 22px;border-radius:999px;text-decoration:none}.btn:hover{background:#7be5a6!important}
-.dial{position:relative;aspect-ratio:1/.86}.dial img{position:absolute;left:23%;top:18.6%;width:54%}
-.dial a{position:absolute;left:calc(50% + cos(var(--a))*38%);top:calc(50% + sin(var(--a))*43%);transform:translate(-50%,-50%);min-height:44px;display:flex;align-items:center;font-weight:600;font-size:18px;text-decoration:none;white-space:nowrap}.dial a:hover{color:var(--g)}
+.dial{container-type:inline-size}.dial>div{position:relative;aspect-ratio:1/.94;font-size:clamp(14px,2.86cqw,18px)}.dial img{position:absolute;left:50%;top:50%;width:48%;transform:translate(-50%,-50%)}
+.dial a{position:absolute;left:calc(50% + cos(var(--a))*38.5%);top:calc(50% + sin(var(--a))*41%);width:7.7em;height:7.7em;transform:translate(-50%,-50%);border:.32em solid #fff;border-radius:50%;display:grid;place-items:center;font-weight:600;text-decoration:none;white-space:nowrap;transition:border-color .2s,color .2s}.dial a:hover,.dial a:focus-visible{border-color:var(--g);color:var(--g)}
+@container(max-width:480px){.dial>div{font-size:3.9cqw}.dial a{left:calc(50% + var(--x)*33.5%);top:calc(50% + var(--y)*34%)}.dial img{width:32%}}
 .list{background:var(--band);padding-block:64px 80px}.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 64px}article p{color:var(--soft);max-width:58ch}
 .lead{padding-block:clamp(28px,5vw,64px) 48px}.small{padding-block:24px 28px}.small h1{font-size:clamp(30px,3.4vw,42px)}.small p{font-size:17px;margin-top:12px;max-width:70ch}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;padding-bottom:72px}.steps>div{display:flex;flex-direction:column}.steps h2{font-size:24px;margin:0 0 4px}.steps p{color:var(--soft)}
@@ -41,7 +42,7 @@ footer{padding-block:64px}footer .in{display:flex;flex-wrap:wrap;gap:24px 64px;a
 .item{border-top:1px solid #d5dfda;padding:14px 0}.row{display:grid;gap:8px;grid-template-columns:minmax(0,1fr) 104px auto}.row.p{grid-template-columns:minmax(0,1fr) 88px minmax(0,1fr) auto}.rule{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;font-size:16px}.rule select{width:auto}.rule input{width:96px}.rule button{padding:0 11px}
 .demo .x{border-color:transparent;background:none;text-decoration:underline;padding:0 8px;font-weight:500}.set h3{color:inherit;margin:24px 0 2px}.pick{margin:12px 0}
 @media(max-width:1000px){.demo{grid-template-columns:minmax(0,1fr)}#result{position:static}}
-@media(max-width:760px){.top,.g,.steps,.two{grid-template-columns:minmax(0,1fr)}.dial a{font-size:15px}nav{gap:0 22px;padding-block:12px}.logo{width:100%}nav img{height:42px}.row.p{grid-template-columns:minmax(0,1fr) 88px}.sizes{grid-template-columns:repeat(2,minmax(0,1fr))}.list{padding-block:48px 56px}}
+@media(max-width:760px){.top,.g,.steps,.two{grid-template-columns:minmax(0,1fr)}nav{gap:0 22px;padding-block:12px}.logo{width:100%}nav img{height:42px}.row.p{grid-template-columns:minmax(0,1fr) 88px}.sizes{grid-template-columns:repeat(2,minmax(0,1fr))}.list{padding-block:48px 56px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .mail{font-size:clamp(19px,2.2vw,26px);font-weight:600}.mail a{display:inline-flex;min-height:44px;align-items:center}
 /* Green band that introduces the demo */

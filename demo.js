@@ -21,8 +21,10 @@ const start=()=>({base:140,every:[part('Epoxy resin',0.2,'litres'),part('Shippin
 const first=()=>({size:'senior',type:'fast',shaft:'pro',flex:'85',length:150,cap:'std',grip:'light',hand:'left',curve:'mid',color:'red'});
 const sizes={each:['each',()=>1,''],litres:['litres',()=>1,'L'],length:['per metre of length',a=>a.length/100,'m']};
 
-const KEY='mefcon-demo-3',$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,x=>`&#${x.charCodeAt()};`);
-let s={setup:start(),answers:first(),many:6,tab:'order',open:null,edit:null,n:1};
+// Sample stock, all made up: on hand, promised to orders from before the demo, and the next delivery (how much, in how many days).
+const shelf=()=>Object.fromEntries([['Epoxy resin','L',25,6,20,9],['Shipping sleeve','',160,40],['Tapered insert','',90,24],['Lower shaft wrap','',70,16],['Light carbon weave','m',30,21,60,12],['Carbon weave','m',96,54,60,5],['Fibreglass weave','m',120,30],['Stiffening strip','m',40,12,50,8],['End cap','',150,36],['Extension plug, 2 inch','',30,4],['Extension plug, 4 inch','',14,4,40,6],['Grip spray','L',9,2],['Blade core, toe curve','',38,10],['Blade core, mid curve','',84,30],['Blade core, heel curve','',9,7],['Black paint','L',6,1],['Red paint','L',4,1],['Blue paint','L',3,1],['Clear coat','L',0.5,0.4,5,7]].map(([n,unit,hand,held,more=0,days=0])=>[n,{unit,hand,held,more,days}]));
+const KEY='mefcon-demo-4',$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,x=>`&#${x.charCodeAt()};`);
+let s={setup:start(),answers:first(),many:6,tab:'order',open:null,edit:null,n:1,stock:shelf(),orders:[],next:101};
 try{const old=JSON.parse(localStorage.getItem(KEY));if(old?.setup)s=old}catch{}
 let removed=[];
 const field=id=>s.setup.fields.find(f=>f.id===id),choice=(f,id)=>f?.choices?.find(x=>x.id===id);
@@ -63,8 +65,35 @@ function picture(a){
   return `<svg class="draw" viewBox="0 0 400 300" role="img" aria-label="Picture of the stick: ${esc(label)}">${defs}<g ${a.hand!=='right'?'':'transform="translate(400 0) scale(-1 1)"'}>${views}</g><text x="200" y="289" text-anchor="middle" font-family="Archivo,sans-serif" font-size="14" font-weight="600" fill="#10201a">${esc(label)}</text></svg>`;
 }
 const num=q=>(Math.round(q*100)/100).toLocaleString('en-CA'),cash=n=>n.toLocaleString('en-CA',{style:'currency',currency:'CAD',currencyDisplay:'narrowSymbol'});
+// Stock. Orders get parts in the order they were placed, so what is free for one is on hand, less everything promised before it.
+const day=n=>{const d=new Date();d.setDate(d.getDate()+n);while(d.getDay()%6===0)d.setDate(d.getDate()+1);return d.toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'})};
+const held=(name,before=s.orders)=>s.stock[name].held+before.reduce((t,o)=>t+(o.parts.find(p=>p.name===name)?.q||0),0);
+const near=x=>Math.round(x*1e6)/1e6,qty=(q,unit)=>num(q)+(unit?' '+unit:'');
+function check(p,before){
+  const k=s.stock[p.name];if(!k||k.unit!==p.unit)return{is:'none',say:'Not counted in stock'};
+  const free=near(k.hand-held(p.name,before)),after=near(free-p.q);
+  if(after>=0)return{is:'ok',say:`In stock, ${qty(free,p.unit)} free`};
+  if(k.more&&near(after+k.more)>=0)return{is:'late',days:k.days,say:`${free>0?`Only ${qty(free,p.unit)} free`:'None free'}, enough on ${day(k.days)}`};
+  return{is:'out',say:`Short ${qty(Math.min(p.q,-near(after+k.more)),p.unit)}${k.more?`, even after ${day(k.days)}`:', none on the way'}`};
+}
+function stand(parts,before){
+  const all=parts.map(p=>({p,...check(p,before)})),out=all.filter(x=>x.is==='out'),late=all.filter(x=>x.is==='late');
+  const names=l=>l.map(x=>x.p.name).join(' and ');
+  if(out.length)return{all,is:'out',say:'Back order',more:`Not enough ${names(out)}`};
+  if(late.length)return{all,is:'late',say:`Back order until ${day(Math.max(...late.map(x=>x.days)))}`,more:`Waiting for ${names(late)}`};
+  return{all,is:'ok',say:'Can be built now',more:'Every part is in stock'};
+}
+function stock(){
+  const names=[...new Set([...Object.keys(s.stock)])],due=names.filter(n=>s.stock[n].more).sort((a,b)=>s.stock[a].days-s.stock[b].days)[0],d=due&&s.stock[due];
+  return`<div class="set"><p>Sample stock for the made-up stick company. In your own setup, these counts would come from your stock system.</p>
+  ${s.orders.length?`<h3>Orders you placed</h3><p>Parts go to the oldest order first.</p>${s.orders.map((o,i)=>{const t=stand(o.parts,s.orders.slice(0,i));return`<div class="placed"><div><b>Order ${o.n}</b><small>${esc(o.what)}</small></div><div class="is ${t.is}"><b>${esc(t.say)}</b><small>${esc(t.more)}</small></div><button type="button" class="x" id="drop-${o.n}" data-drop="${o.n}" aria-label="Cancel order ${o.n}">Cancel</button></div>`}).join('')}`:''}
+  <h3>Next delivery</h3>${d?`<div class="placed"><div><b>${esc(due)}, ${qty(d.more,d.unit)||num(d.more)}</b><small>Expected ${day(d.days)}</small></div><button type="button" id="land" data-land="${esc(due)}">It has arrived</button></div>`:'<p class="none">Nothing on the way.</p>'}
+  <h3>Parts</h3><table class="shelf"><thead><tr><th>Part</th><th>On hand</th><th>Promised</th><th>Free</th></tr></thead><tbody>${names.map((n,i)=>{const k=s.stock[n],h=near(held(n)),f=near(k.hand-h);return`<tr><td><b>${esc(n)}</b>${k.unit?` (${k.unit})`:''}${k.more?`<small>${qty(k.more,k.unit)} more ${day(k.days)}</small>`:''}${near(f+k.more)<0?`<button type="button" class="x" id="buy-${i}" data-buy="${esc(n)}">Order ${qty(Math.ceil(-f-k.more),k.unit)} more</button>`:''}</td><td><input id="hand-${i}" type="number" min="0" step="any" inputmode="decimal" value="${near(k.hand)}" data-hand="${esc(n)}" aria-label="${esc(n)} on hand"></td><td>${num(h)}</td><td class="${f<0?'err':''}">${num(f)}</td></tr>`}).join('')}</tbody></table>
+  <p class="end"><button type="button" id="restock">Start over with the sample stock</button></p></div>`;
+}
 function result(r){
-  $('result').innerHTML=`${picture(r.a)}<p class="price">${cash(r.price)} <small>for ${s.many}</small></p><p class="state ${r.missing.length?'err':''}">${r.missing.length?'Still needed: '+esc(r.missing.join(', ')):'Complete and buildable'}</p><h2>Bill of materials</h2><dl>${r.parts.map(p=>`<dt>${esc(p.name)}</dt><dd>${num(p.q)}${p.unit?' '+p.unit:''}</dd>`).join('')||'<dt>No parts yet</dt><dd></dd>'}</dl>`;
+  const t=stand(r.parts,s.orders);
+  $('result').innerHTML=`${picture(r.a)}<p class="price">${cash(r.price)} <small>for ${s.many}</small></p><p class="state ${r.missing.length?'err':''}">${r.missing.length?'Still needed: '+esc(r.missing.join(', ')):'Complete, and every option fits'}</p>${!r.missing.length&&r.parts.length?`<div class="stand ${t.is}"><b>${esc(t.say)}</b><span>${esc(t.more)}</span></div>`:''}<h2>Bill of materials</h2><dl>${t.all.map(x=>`<dt>${esc(x.p.name)}<small class="is ${x.is}">${esc(x.say)}</small></dt><dd>${qty(x.p.q,x.p.unit)}</dd>`).join('')||'<dt>No parts yet</dt><dd></dd>'}</dl><button type="button" id="place" ${r.missing.length||!r.parts.length?'disabled':''}>${t.is==='ok'?'Place this order':'Place as a back order'}</button>${s.done?`<p class="did" role="status">Order ${s.done} is placed and its parts are promised to it. <button type="button" class="x" id="see">See stock</button></p>`:''}<p class="why">Checked against made-up sample stock.</p>`;
 }
 function order(r){
   let out=removed.length?`<div class="note" role="status">${removed.map(esc).join('<br>')}</div>`:'';
@@ -74,7 +103,7 @@ function order(r){
     if(f.number){if(!sized){sized=true;out+=`<div class="sizes">${r.shown.filter(x=>x.f.number).map(x=>size(x.f)).join('')}<div><label class="t" for="many">How many</label><input id="many" type="number" inputmode="numeric" min="1" max="999" value="${s.many}"></div></div>`}continue}
     out+=`<fieldset><legend>${esc(f.name)}</legend><div class="opts">${on.map(x=>`<button type="button" class="o" id="o-${f.id}-${x.id}" aria-pressed="${r.a[f.id]===x.id}" data-pick="${f.id}" data-v="${x.id}">${esc(x.name)}${x.price?` <small>+$${x.price}</small>`:''}</button>`).join('')||'<span class="err">Nothing fits the answers above.</span>'}</div>${off.length?`<p class="why">${[...new Set(off.map(x=>why(x.when)))].map(w=>`${off.filter(x=>why(x.when)===w).map(x=>esc(x.name)).join(', ')}: only when ${esc(w)}`).join('<br>')}</p>`:''}</fieldset>`;
   }
-  return out+'<p class="why">Try it: pick Junior and watch the shaft, the flex and the bill of materials. Then press “Change the setup” to see which parts are behind each option.</p>';
+  return out+'<p class="why">Try it: change “How many” to 12 and watch the stock check, or pick Junior and watch the shaft and flex. Then press “Change the setup” to see which parts are behind each option.</p>';
 }
 // The setup has two screens. Rolled up: every choice on one line with its parts. Opened: one choice and its bill of materials.
 const amount=p=>`${num(p.q)} ${sizes[p.by][0]}`;
@@ -115,8 +144,8 @@ function draw(){
   const r=solve(),on=document.activeElement?.id;
   if(r.gone.length)removed=r.gone;
   s.answers={...r.a};
-  $('form').innerHTML=s.tab==='order'?order(r):here().parts?opened(r.a):rolled();
-  for(const t of['order','setup'])$('tab-'+t).setAttribute('aria-pressed',s.tab===t);
+  $('form').innerHTML=s.tab==='order'?order(r):s.tab==='stock'?stock():here().parts?opened(r.a):rolled();
+  for(const t of['order','setup','stock'])$('tab-'+t).setAttribute('aria-pressed',s.tab===t);
   result(r);if(on&&document.activeElement?.id!==on){const e=$(on);e?.focus({preventScroll:true});if(e?.tagName==='INPUT')e.select()}
   try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}
 }
@@ -127,9 +156,15 @@ function forget(f,id){for(const x of[...s.setup.every,...s.setup.fields.flatMap(
 const top=()=>{const b=$('demo').querySelector('.pane').getBoundingClientRect().top;if(b<0)scrollBy({top:b-16,behavior:'instant'})};
 
 $('demo').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;const d=b.dataset,h=here();removed=[];
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset,h=here();removed=[];if(b.id!=='place')s.done=null;
   if(d.pick)s.answers[d.pick]=d.v;
-  else if(b.id==='tab-order'||b.id==='tab-setup'){s.tab=b.id.slice(4);s.open=s.edit=null}
+  else if(['tab-order','tab-setup','tab-stock'].includes(b.id)){s.tab=b.id.slice(4);s.open=s.edit=null}
+  else if(b.id==='place'){const r=solve(),n=i=>choice(field(i),r.a[i])?.name;if(!r.missing.length){s.orders.push({n:s.next,what:[s.many+(s.many===1?' stick':' sticks'),n('size'),n('shaft'),n('color')].filter(Boolean).join(', '),parts:r.parts});s.done=s.next++}}
+  else if(b.id==='see'){s.tab='stock';s.open=s.edit=null;draw();top();$('tab-stock').focus({preventScroll:true});return}
+  else if(d.land){const k=s.stock[d.land];k.hand=near(k.hand+k.more);k.more=k.days=0}
+  else if(d.buy){const k=s.stock[d.buy];k.more=near(k.more+Math.ceil(held(d.buy)-k.hand-k.more));k.days=Math.max(k.days,10)}
+  else if(d.drop)s.orders=s.orders.filter(o=>o.n!==+d.drop);
+  else if(b.id==='restock'){s.stock=shelf();s.orders=[];s.next=101}
   else if(d.open){s.open=d.open;s.last=d.open.split('.')[0];s.edit=null;draw();$('back').focus({preventScroll:true});top();return}
   else if(b.id==='back'){const was=s.open;s.open=s.edit=null;draw();$('open-'+was)?.focus();return}
   else if(d.edit!=null){s.edit=d.edit||null;if(s.edit&&!list(s.edit).length)list(s.edit).push(fresh(s.setup.fields[0]))}
@@ -140,16 +175,17 @@ $('demo').addEventListener('click',e=>{
   else if(b.id==='cx'){h.f.choices=h.f.choices.filter(x=>x!==h.x);forget(h.f.id,h.x.id);s.open=s.edit=null}
   else if(d.px){h.parts.splice(d.px,1);s.edit=null}
   else if(b.id==='padd'){h.parts.push(part('New part',1,'each'));draw();$('pn-'+(h.parts.length-1)).select();return}
-  else if(b.id==='reset')s={setup:start(),answers:first(),many:6,tab:'setup',open:null,edit:null,n:1};
+  else if(b.id==='reset')s={setup:start(),answers:first(),many:6,tab:'setup',open:null,edit:null,n:1,stock:shelf(),orders:[],next:101};
   draw();
 });
 $('demo').addEventListener('input',e=>{
-  const t=e.target;if(t.dataset.size)s.answers[t.dataset.size]=t.value===''?null:+t.value;else if(t.id==='many')s.many=Math.min(999,Math.max(1,Math.round(+t.value)||1));else return;
+  const t=e.target;s.done=null;if(t.dataset.size)s.answers[t.dataset.size]=t.value===''?null:+t.value;else if(t.id==='many')s.many=Math.min(999,Math.max(1,Math.round(+t.value)||1));else return;
   const keep=s.answers;result(solve());s.answers=keep;   // the form itself waits until the number is finished
 });
 $('demo').addEventListener('change',e=>{
   const t=e.target,d=t.dataset,{x,parts}=here(),v=t.value;removed=[];
-  if(t.id==='cn')x.name=v.trim()||'Unnamed';else if(t.id==='cp')x.price=+v||0;
+  if(d.hand)s.stock[d.hand].hand=Math.max(0,+v||0);
+  else if(t.id==='cn')x.name=v.trim()||'Unnamed';else if(t.id==='cp')x.price=+v||0;
   else if(d.pn)parts[d.pn].name=v.trim()||'Unnamed';else if(d.pq)parts[d.pq].q=Math.max(0,+v||0);else if(d.pb)parts[d.pb].by=v;
   else if(d.rf)list(d.rf)[spot(d.rf)]=fresh(field(v));else if(d.ro)list(d.ro)[spot(d.ro)].op=v;else if(d.rn)list(d.rn)[spot(d.rn)].n=+v||0;
   if(down)wait=true;else setTimeout(draw);   // by then the Tab key has moved to the next field
